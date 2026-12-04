@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Щелкунчик: Снежный поход</title>
+<title>Щелкунчик и Снежное приключение</title>
+<link rel="icon" href="img/favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,21 +28,26 @@
     <div id="keysHelp" data-t="keysHelp"></div>
     <div id="pad">
       <div class="side">
-        <button data-key="left">◀</button>
-        <button data-key="right">▶</button>
+        <button data-key="left" class="cookie" aria-label="left"><img src="img/btn_left.png" alt=""></button>
+        <button data-key="right" class="cookie" aria-label="right"><img src="img/btn_right.png" alt=""></button>
       </div>
       <div class="side">
-        <button data-key="build">▦</button>
-        <button data-key="throw">❄</button>
-        <button data-key="jump">⤒</button>
+        <button data-key="build" class="ginger">▦</button>
+        <button data-key="throw" class="ginger">❄</button>
+        <button data-key="jump" class="cookie" aria-label="jump"><img src="img/btn_up.png" alt=""></button>
       </div>
     </div>
   </div>
 
-  <div id="menu" class="screen">
+  <div id="intro" class="screen">
+    <img src="img/cover.jpg" alt="">
+    <div class="tap" data-t="tapToStart"></div>
+  </div>
+
+  <div id="menu" class="screen hidden">
     <h1 data-t="title"></h1>
     <p data-t="goal"></p>
-    <button id="btnPlay" class="big" data-t="play"></button>
+    <button id="btnPlay" class="playCookie"><span data-t="play"></span></button>
     <button id="btnRecords" data-t="records"></button>
     <div class="langs">
       <button data-lang="kk">ҚАЗ</button>

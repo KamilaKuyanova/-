@@ -1,7 +1,8 @@
 // Все тексты игры. Казахский надо будет проверить
 const TEXT = {
   ru: {
-    title: 'Щелкунчик: Снежный поход',
+    title: 'Щелкунчик и Снежное приключение',
+    tapToStart: 'Нажми, чтобы начать',
     goal: 'Мышиный король украл рождественские подарки! Проведи Щелкунчика через зимнюю Караганду и победи короля. Снег — твоё главное оружие.',
     play: 'Играть',
     records: 'Рекорды',
@@ -45,7 +46,8 @@ const TEXT = {
   },
 
   en: {
-    title: 'Nutcracker: Snow Quest',
+    title: 'The Nutcracker and the Snow Adventure',
+    tapToStart: 'Tap to start',
     goal: 'The Mouse King stole the Christmas gifts! Guide the Nutcracker through wintry Karaganda and defeat the king. Snow is your main weapon.',
     play: 'Play',
     records: 'Records',
@@ -89,7 +91,8 @@ const TEXT = {
   },
 
   kk: {
-    title: 'Щелкунчик: Қарлы сапар',
+    title: 'Щелкунчик және Қарлы шытырман оқиға',
+    tapToStart: 'Бастау үшін бас',
     goal: 'Тышқан патша Рождество сыйлықтарын ұрлап кетті! Щелкунчикті қысқы Қарағанды арқылы өткізіп, патшаны жең. Қар — сенің басты қаруың.',
     play: 'Ойнау',
     records: 'Рекордтар',

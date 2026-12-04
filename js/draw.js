@@ -4,7 +4,7 @@ const SPRITE_NAMES = [
   'nutcracker', 'nutcracker_run1', 'nutcracker_run2', 'nutcracker_jump',
   'mouse', 'torch', 'king', 'tree',
   'ground', 'dirt', 'platform', 'ice', 'drift', 'block', 'stove', 'fire',
-  'nut', 'checkpoint', 'ball', 'bg1', 'bg2',
+  'nut', 'checkpoint', 'ball', 'sign', 'bg1', 'bg2',
   'egg_baursak', 'egg_dombra', 'egg_bars', 'egg_terricon', 'egg_coal', 'egg_helmet',
 ];
 
@@ -15,10 +15,12 @@ for (const name of SPRITE_NAMES) {
   img.src = 'img/' + name + '.png';
 }
 
-// рисует картинку по нижнему центру, flip - отразить по горизонтали
+// рисует картинку по нижнему центру, flip - отразить по горизонтали.
+// ширину берём по пропорциям картинки, чтобы не сплющить
 function sprite(name, x, bottom, w, h, flip) {
   const img = sprites[name];
   if (!img) return false;
+  w = h * img.width / img.height;
   ctx.save();
   ctx.translate(x, bottom);
   if (flip) ctx.scale(-1, 1);
@@ -234,6 +236,7 @@ function drawDrift(d, time) {
 }
 
 function drawSign(sg) {
+  if (sprite('sign', sg.x, sg.y, TILE, TILE)) return;
   rect(sg.x - 2, sg.y - 30, 4, 30, '#5a3a1e');
   rect(sg.x - 14, sg.y - 40, 28, 18, '#8a5a2e');
   ctx.fillStyle = '#ffe27a';
@@ -380,7 +383,8 @@ function drawMouse(m, time) {
   const bottom = m.y + m.h;
   const king = m.type === 'king';
   if (king && m.inv > 0 && Math.floor(time * 20) % 2) return;
-  if (sprite(m.type, cx, bottom, m.w * 1.3, m.h * 1.3, m.dir > 0)) return;
+  const big = king ? 92 : m.h * 1.4;
+  if (sprite(m.type, cx, bottom + (king ? 4 : 0), big, big, m.dir > 0)) return;
 
   const sz = king ? 24 : 10;
   const cy = bottom - sz * 0.8;
@@ -452,7 +456,9 @@ function drawPlayer(p, time) {
   else if (moving && sprites.nutcracker_run1 && sprites.nutcracker_run2) {
     frame = Math.floor(p.anim / 30) % 2 ? 'nutcracker_run2' : 'nutcracker_run1';
   }
-  if (sprite(frame, cx, bottom, 34, 47, p.face < 0)) return;
+  // если кадров бега нет - пусть хотя бы подпрыгивает на ходу
+  const bob = moving && frame === 'nutcracker' ? Math.abs(Math.sin(p.anim * 0.06)) * 3 : 0;
+  if (sprite(frame, cx, bottom + 2 - bob, 34, 52, p.face < 0)) return;
 
   const leg = moving ? Math.sin(p.anim * 0.08) * 4 : 0;
 

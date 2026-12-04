@@ -236,6 +236,11 @@ function updateMuteIcons() {
   });
 }
 
+$('intro').onclick = () => {
+  showScreen('menu');
+  playMusic('menu');
+};
+
 $('btnPlay').onclick = newGame;
 $('btnRecords').onclick = showRecords;
 $('btnBack').onclick = () => showScreen('menu');
