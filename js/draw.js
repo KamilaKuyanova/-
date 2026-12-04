@@ -237,6 +237,7 @@ function drawDrift(d, time) {
 
 function drawSign(sg) {
   if (sprite('sign', sg.x, sg.y, TILE, TILE)) return;
+  if (sprite('sign', sg.x, sg.y, TILE, TILE)) return;
   rect(sg.x - 2, sg.y - 30, 4, 30, '#5a3a1e');
   rect(sg.x - 14, sg.y - 40, 28, 18, '#8a5a2e');
   ctx.fillStyle = '#ffe27a';
