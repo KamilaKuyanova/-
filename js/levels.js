@@ -9,6 +9,7 @@
 const LEVELS = [
   {
     name: 'lvl1',
+    bg: 'bg1',
     eggs: ['eBaursak', 'eDombra', 'eBars'],
     map: [
       '..........................................................................................',
@@ -28,6 +29,7 @@ const LEVELS = [
 
   {
     name: 'lvl2',
+    bg: 'bg2',
     boss: true,
     arena: 74, // левее этой клетки король не ходит
     eggs: ['eTerricon', 'eCoal', 'eHelmet'],

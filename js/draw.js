@@ -1,28 +1,36 @@
-// Отрисовка. Пока нет спрайтов, всё рисуем фигурами.
-// Когда появятся картинки - прописать сюда, они подхватятся сами
-const SPRITE_FILES = {
-  // player: 'img/nutcracker.png',
-  // mouse: 'img/mouse.png',
-  // torch: 'img/torch.png',
-  // king: 'img/king.png',
-  // tree: 'img/tree.png',
-};
+// Отрисовка. Картинки берутся из папки img/ по имени (img/mouse.png и т.д.).
+// Если файла нет - рисуем фигурами, так что можно добавлять по одной
+const SPRITE_NAMES = [
+  'nutcracker', 'nutcracker_run1', 'nutcracker_run2', 'nutcracker_jump',
+  'mouse', 'torch', 'king', 'tree',
+  'ground', 'dirt', 'platform', 'ice', 'drift', 'block', 'stove', 'fire',
+  'nut', 'checkpoint', 'ball', 'bg1', 'bg2',
+  'egg_baursak', 'egg_dombra', 'egg_bars', 'egg_terricon', 'egg_coal', 'egg_helmet',
+];
 
 const sprites = {};
-for (const name in SPRITE_FILES) {
-  sprites[name] = new Image();
-  sprites[name].src = SPRITE_FILES[name];
+for (const name of SPRITE_NAMES) {
+  const img = new Image();
+  img.onload = () => { sprites[name] = img; };
+  img.src = 'img/' + name + '.png';
 }
 
 // рисует картинку по нижнему центру, flip - отразить по горизонтали
 function sprite(name, x, bottom, w, h, flip) {
   const img = sprites[name];
-  if (!img || !img.complete || !img.naturalWidth) return false;
+  if (!img) return false;
   ctx.save();
   ctx.translate(x, bottom);
   if (flip) ctx.scale(-1, 1);
   ctx.drawImage(img, -w / 2, -h, w, h);
   ctx.restore();
+  return true;
+}
+
+// картинка ровно в клетку
+function tileSprite(name, x, y) {
+  if (!sprites[name]) return false;
+  ctx.drawImage(sprites[name], x, y, TILE, TILE);
   return true;
 }
 
@@ -97,6 +105,15 @@ function draw() {
 
 // небо, луна, терриконы и дома на фоне
 function drawSky(s) {
+  // свой фон уровня: повторяем по ширине и двигаем медленнее камеры
+  const bg = sprites[s.lvl.bg];
+  if (bg) {
+    const off = -((s.camX * 0.3) % W);
+    ctx.drawImage(bg, off, 0, W, H);
+    ctx.drawImage(bg, off + W, 0, W, H);
+    return;
+  }
+
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#0b1a33');
   g.addColorStop(1, '#2b4470');
@@ -143,16 +160,21 @@ function drawTiles(s) {
       const capped = !solid(c, r - 1);
 
       if (ch === '#') {
+        // ground.png - верхняя плитка со снегом, dirt.png - земля внутри
+        if (capped && tileSprite('ground', x, y)) continue;
+        if (!capped && tileSprite('dirt', x, y)) continue;
         rect(x, y, TILE, TILE, '#4b3a4f');
         rect(x + 4, y + 18, 6, 4, '#3d2f41');
         rect(x + 24, y + 30, 8, 4, '#3d2f41');
         if (capped) snowCap(x, y);
       } else if (ch === '=') {
+        if (tileSprite('platform', x, y)) continue;
         rect(x, y, TILE, 16, '#7a4f2a');
         rect(x, y + 14, TILE, 2, '#5a3a1e');
         rect(x + 19, y, 2, 16, '#5a3a1e');
         if (capped) snowCap(x, y);
       } else if (ch === 'i') {
+        if (tileSprite('ice', x, y)) continue;
         rect(x, y, TILE, TILE, '#8fd3f0');
         ctx.strokeStyle = 'rgba(255,255,255,.8)';
         ctx.lineWidth = 2;
@@ -182,6 +204,8 @@ function drawHeat(h, time) {
   ctx.arc(h.x, h.y, HEAT_RANGE, 0, Math.PI * 2);
   ctx.fill();
 
+  if (sprite(h.kind, h.x, h.y + 20, TILE, TILE)) return;
+
   const f = Math.sin(time * 14 + h.x) * 2;
   if (h.kind === 'stove') {
     rect(h.x - 16, h.y - 12, 32, 32, '#7a3324');
@@ -196,6 +220,7 @@ function drawHeat(h, time) {
 }
 
 function drawDrift(d, time) {
+  if (d.full && sprite('drift', d.x, d.y, TILE, TILE)) return;
   ellipse(d.x, d.y - 1, 20, 4, 'rgba(0,0,0,.25)');
   if (d.full) {
     circle(d.x - 9, d.y - 8, 10, '#f4f9ff');
@@ -218,14 +243,24 @@ function drawSign(sg) {
 }
 
 function drawCheckpoint(cp, time) {
-  rect(cp.x - 2, cp.y - 44, 4, 44, '#333');
-  rect(cp.x - 8, cp.y - 56, 16, 14, '#444');
   if (cp.on) {
     const g = ctx.createRadialGradient(cp.x, cp.y - 49, 2, cp.x, cp.y - 49, 30);
     g.addColorStop(0, 'rgba(255,220,120,.6)');
     g.addColorStop(1, 'rgba(255,220,120,0)');
     ctx.fillStyle = g;
     ctx.fillRect(cp.x - 30, cp.y - 80, 60, 60);
+  }
+  if (sprite('checkpoint', cp.x, cp.y, TILE, TILE * 1.5)) {
+    if (!cp.on) {
+      // ещё не взят - картинка потемнее
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.fillRect(cp.x - 20, cp.y - 60, TILE, 60);
+    }
+    return;
+  }
+  rect(cp.x - 2, cp.y - 44, 4, 44, '#333');
+  rect(cp.x - 8, cp.y - 56, 16, 14, '#444');
+  if (cp.on) {
     rect(cp.x - 5, cp.y - 53, 10, 8, Math.sin(time * 10) > -0.8 ? '#ffe27a' : '#ffc94a');
   } else {
     rect(cp.x - 5, cp.y - 53, 10, 8, '#667');
@@ -233,7 +268,7 @@ function drawCheckpoint(cp, time) {
 }
 
 function drawTree(tr, time) {
-  if (sprite('tree', tr.x, tr.y, 80, 110)) return;
+  if (sprite('tree', tr.x, tr.y, 64, 96)) return;
   rect(tr.x - 5, tr.y - 14, 10, 14, '#5b3a1e');
   ctx.fillStyle = '#1f7a40';
   for (let i = 0; i < 4; i++) {
@@ -260,6 +295,7 @@ function drawTree(tr, time) {
 function drawItem(it, time) {
   const bob = Math.sin(time * 3 + it.x) * 3;
   if (it.type === 'nut') {
+    if (sprite('nut', it.x, it.y + bob + 10, 20, 20)) return;
     ellipse(it.x, it.y + bob, 8, 10, '#a0662b');
     ctx.strokeStyle = '#6b4018';
     ctx.lineWidth = 1.5;
@@ -275,6 +311,8 @@ function drawItem(it, time) {
   g.addColorStop(1, 'rgba(255,226,122,0)');
   ctx.fillStyle = g;
   ctx.fillRect(it.x - 26, it.y + bob - 26, 52, 52);
+  // eBaursak -> egg_baursak
+  if (sprite('egg_' + it.key.slice(1).toLowerCase(), it.x, it.y + bob + 16, 32, 32)) return;
   ctx.fillStyle = '#f2c14e';
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
@@ -289,6 +327,13 @@ function drawBlock(b, time) {
   const k = 0.45 + 0.55 * Math.max(b.hp, 0) / 3;
   const size = 38 * k;
   const bottom = b.y + 20;
+  if (sprites.block) {
+    ctx.globalAlpha = k;
+    ctx.drawImage(sprites.block, b.x - 20, b.y - 20, TILE, TILE);
+    ctx.globalAlpha = 1;
+    if (b.melting) circle(b.x + size / 3, bottom - 4 + (time * 40) % 16, 2.5, '#8fd0f5');
+    return;
+  }
   ctx.fillStyle = '#f6fbff';
   ctx.strokeStyle = '#9fb6ca';
   ctx.lineWidth = 2;
@@ -313,6 +358,14 @@ function drawBlock(b, time) {
 function drawBall(b) {
   const cx = b.x + b.w / 2;
   const cy = b.y + b.h - b.r;
+  if (sprites.ball) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(b.spin);
+    ctx.drawImage(sprites.ball, -b.r, -b.r, b.r * 2, b.r * 2);
+    ctx.restore();
+    return;
+  }
   circle(cx, cy, b.r, '#fff');
   ctx.strokeStyle = '#a9c0d4';
   ctx.lineWidth = 1.5;
@@ -391,9 +444,16 @@ function drawPlayer(p, time) {
   if (p.inv > 0 && Math.floor(time * 12) % 2) return;
   const cx = p.x + p.w / 2;
   const bottom = p.y + p.h;
-  if (sprite('player', cx, bottom, 44, 56, p.face < 0)) return;
-
   const moving = p.onGround && Math.abs(p.vx) > 20;
+
+  // кадр: прыжок, бег (два кадра по очереди) или стоит
+  let frame = 'nutcracker';
+  if (!p.onGround && sprites.nutcracker_jump) frame = 'nutcracker_jump';
+  else if (moving && sprites.nutcracker_run1 && sprites.nutcracker_run2) {
+    frame = Math.floor(p.anim / 30) % 2 ? 'nutcracker_run2' : 'nutcracker_run1';
+  }
+  if (sprite(frame, cx, bottom, 34, 47, p.face < 0)) return;
+
   const leg = moving ? Math.sin(p.anim * 0.08) * 4 : 0;
 
   ctx.save();

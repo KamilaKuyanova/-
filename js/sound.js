@@ -1,15 +1,29 @@
-// Звуки пока генерируем сами. Когда будут файлы - прописать их сюда,
-// тогда вместо писка будет играть файл
-const SOUND_FILES = {
-  // music: 'sound/music.mp3',
-  // collect: 'sound/collect.wav',
-};
+// Звуки ищем в папке sound/ по имени: sound/jump.mp3, .ogg или .wav.
+// Если файла нет - пищим сами через Web Audio
+const SOUND_NAMES = [
+  'collect', 'nut', 'egg', 'jump', 'build', 'throw', 'squeak', 'hurt', 'melt', 'nope',
+  'checkpoint', 'wave', 'bossHit', 'kingDown', 'win', 'lose',
+  'music_menu', 'music_level', 'music_boss',
+];
+const EXTS = ['mp3', 'ogg', 'wav'];
+const soundFiles = {};
+
+function findSound(name, i) {
+  if (i >= EXTS.length) return;
+  const a = new Audio();
+  a.preload = 'auto';
+  a.addEventListener('loadedmetadata', () => { soundFiles[name] = a; }, { once: true });
+  a.addEventListener('error', () => findSound(name, i + 1), { once: true });
+  a.src = 'sound/' + name + '.' + EXTS[i];
+}
+SOUND_NAMES.forEach(name => findSound(name, 0));
 
 let actx = null;
 let muted = localStorage.getItem('muted') === '1';
 let noiseBuf = null;
 let musicTimer = null;
-let musicAudio = null;
+let musicScene = null;
+let musicFile = null;
 
 function audio() {
   if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -80,8 +94,9 @@ const SFX = {
 
 function sfx(name) {
   if (muted) return;
-  if (SOUND_FILES[name]) {
-    const a = new Audio(SOUND_FILES[name]);
+  if (soundFiles[name]) {
+    // клон, чтобы один звук мог играть несколько раз подряд
+    const a = soundFiles[name].cloneNode();
     a.volume = 0.6;
     a.play().catch(() => {});
     return;
@@ -89,24 +104,13 @@ function sfx(name) {
   if (SFX[name]) SFX[name]();
 }
 
-// простенькая мелодия в ми миноре, потом заменим на нормальную музыку
+// своя мелодия в ми миноре, играет пока нет файлов музыки
 const TUNE = [76, 0, 79, 76, 74, 0, 71, 0, 72, 0, 76, 72, 71, 0, 67, 0,
               69, 0, 72, 69, 67, 0, 64, 0, 66, 0, 71, 0, 67, 0, 0, 0];
 const BASS = [40, 36, 45, 47];
 
-function startMusic() {
-  audio().resume();
-  if (SOUND_FILES.music) {
-    if (!musicAudio) {
-      musicAudio = new Audio(SOUND_FILES.music);
-      musicAudio.loop = true;
-      musicAudio.volume = 0.4;
-    }
-    musicAudio.muted = muted;
-    musicAudio.play().catch(() => {});
-    return;
-  }
-  if (musicTimer) return;
+function startTune(speed) {
+  stopTune();
   let step = 0;
   musicTimer = setInterval(() => {
     if (!muted) {
@@ -115,11 +119,37 @@ function startMusic() {
       if (step % 8 === 0) beep(midi(BASS[(step / 8 | 0) % BASS.length]), 1.5, 'triangle', 0.05);
     }
     step++;
-  }, 200);
+  }, speed);
+}
+
+function stopTune() {
+  clearInterval(musicTimer);
+  musicTimer = null;
+}
+
+// scene: 'menu', 'level' или 'boss'
+function playMusic(scene) {
+  if (scene === musicScene) return;
+  musicScene = scene;
+  audio().resume();
+
+  if (musicFile) musicFile.pause();
+  musicFile = soundFiles['music_' + scene] || null;
+
+  if (musicFile) {
+    stopTune();
+    musicFile.loop = true;
+    musicFile.volume = 0.4;
+    musicFile.muted = muted;
+    musicFile.currentTime = 0;
+    musicFile.play().catch(() => {});
+  } else {
+    startTune(scene === 'boss' ? 140 : scene === 'menu' ? 240 : 200);
+  }
 }
 
 function toggleMute() {
   muted = !muted;
   localStorage.setItem('muted', muted ? '1' : '0');
-  if (musicAudio) musicAudio.muted = muted;
+  if (musicFile) musicFile.muted = muted;
 }

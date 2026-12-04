@@ -364,6 +364,7 @@ function updateKing(k, dt) {
     k.awake = true;
     showToast(t('kingComes'), 2500);
     sfx('wave');
+    playMusic('boss');
   }
 
   k.inv -= dt;

@@ -56,11 +56,11 @@ function begin(n) {
   startLevel(n);
   showHint(null);
   showScreen(null);
+  playMusic('level');
 }
 
 function newGame() {
   score = 0;
-  startMusic();
   begin(0);
 }
 
@@ -79,6 +79,7 @@ function onLevelDone() {
 
 function onGameOver(win) {
   sfx(win ? 'win' : 'lose');
+  playMusic('menu');
   showHint(null);
   $('end').dataset.win = win ? '1' : '';
   $('endTitle').textContent = t(win ? 'win' : 'lose');
@@ -220,8 +221,14 @@ document.querySelectorAll('.toMenu').forEach(b => {
     if (state) state.over = true;
     showHint(null);
     showScreen('menu');
+    playMusic('menu');
   };
 });
+
+// браузер не даёт играть звук до первого клика, поэтому музыку меню включаем по нему
+document.addEventListener('pointerdown', () => {
+  if (!musicScene) playMusic('menu');
+}, { once: true });
 
 function updateMuteIcons() {
   document.querySelectorAll('.mute').forEach(b => {
