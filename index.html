@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Щелкунчик: Снежный поход</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <span id="hudLevel"></span>
+    <span id="hudHearts"></span>
+    <span>❄ <b id="hudSnow">0</b></span>
+    <span>✦ <b id="hudEggs">0</b></span>
+    <span>★ <b id="hudScore">0</b></span>
+    <button id="btnPause">II</button>
+  </div>
+
+  <div id="field">
+    <canvas id="cv" width="768" height="480"></canvas>
+    <div id="hint" class="hidden"></div>
+    <div id="toast"></div>
+  </div>
+
+  <div id="bottom">
+    <div id="keysHelp" data-t="keysHelp"></div>
+    <div id="pad">
+      <div class="side">
+        <button data-key="left">◀</button>
+        <button data-key="right">▶</button>
+      </div>
+      <div class="side">
+        <button data-key="build">▦</button>
+        <button data-key="throw">❄</button>
+        <button data-key="jump">⤒</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu" class="screen">
+    <h1 data-t="title"></h1>
+    <p data-t="goal"></p>
+    <button id="btnPlay" class="big" data-t="play"></button>
+    <button id="btnRecords" data-t="records"></button>
+    <div class="langs">
+      <button data-lang="kk">ҚАЗ</button>
+      <button data-lang="ru">РУС</button>
+      <button data-lang="en">ENG</button>
+    </div>
+    <button class="mute">🔊</button>
+  </div>
+
+  <div id="records" class="screen hidden">
+    <h2 data-t="records"></h2>
+    <ol id="recList"></ol>
+    <button id="btnBack" data-t="back"></button>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <h2 data-t="pause"></h2>
+    <button id="btnResume" class="big" data-t="resume"></button>
+    <button id="btnRestart" data-t="restart"></button>
+    <button class="toMenu" data-t="menu"></button>
+    <button class="mute">🔊</button>
+  </div>
+
+  <div id="levelDone" class="screen hidden">
+    <h2 data-t="levelDone"></h2>
+    <p id="ldText"></p>
+    <button id="btnNext" class="big" data-t="next"></button>
+  </div>
+
+  <div id="end" class="screen hidden">
+    <h2 id="endTitle"></h2>
+    <p id="endScore"></p>
+    <div class="row" id="saveRow">
+      <input id="nameInput" maxlength="14">
+      <button id="btnSave" data-t="save"></button>
+    </div>
+    <button id="btnAgain" class="big" data-t="restart"></button>
+    <button class="toMenu" data-t="menu"></button>
+  </div>
+</div>
+
+<script src="js/lang.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
